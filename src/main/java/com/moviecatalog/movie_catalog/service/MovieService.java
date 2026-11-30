@@ -124,6 +124,24 @@ public class MovieService {
     }
 
     @Transactional
+    public List<MovieResponseDTO> createMovies(List<MovieRequestDTO> request) {
+        List<Movie> newMovieList = request.stream()
+                .map(el -> {
+                    Movie movie = movieMapper.toMovie(el);
+                    movie.setDirectorList(findDirectors(el.getDirectorIds()));
+                    movie.setActorList(findActors(movie, el.getActors()));
+                    return movie;
+                })
+                .toList();
+        
+        List<Movie> savedMovies = movieRepository.saveAll(newMovieList);
+        
+        return savedMovies.stream()
+                .map(movieMapper::toMovieResponseDTO)
+                .toList();
+    }
+
+    @Transactional
     public MovieResponseDTO updateMovie(Long id, MovieRequestDTO movieRequestDTO) {
         Movie movie = movieRepository.findById(id)
                 .orElseThrow(() -> new EntityNotFoundException(

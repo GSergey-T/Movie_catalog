@@ -29,6 +29,12 @@ public class MovieController {
         return ResponseEntity.status(HttpStatus.CREATED).body(result);
     }
 
+    @PostMapping("/batch")
+    public ResponseEntity<List<MovieResponseDTO>> createBatch(@RequestBody List<@Valid MovieRequestDTO> request) {
+        List<MovieResponseDTO> result = movieService.createMovies(request);
+        return ResponseEntity.status(HttpStatus.CREATED).body(result);
+    }
+
     @GetMapping("/{id}")
     public ResponseEntity<MovieResponseDTO> getById(@PathVariable Long id) {
         MovieResponseDTO result = movieService.getMovieById(id);

@@ -42,19 +42,21 @@ public class MovieRequestDTO {
     @Positive(message = "Продолжительность должна быть больше нуля")
     @Max(value = 1440, message = "Продолжительность не может превышать 1440 минут")
     Integer durationMinutes;
-    
+
     @ValidAgeRating
     String ageRating;
-    
+
     @ValidMovieStatus
     String status;
 
-    @NotNull(message = "Список directorIds обязателен; можно передать пустой массив")
-    @Size(max = 100, message = "Нельзя указать больше 100 режиссёров")
-    List<@NotNull(message = "ID режиссёра не может быть null") @Positive(message = "ID режиссёра должен быть положительным числом") Long> directorIds;
-    
-    @NotNull(message = "Список actors обязателен; можно передать пустой массив")
-    @Size(max = 100, message = "Нельзя указать больше 100 актёров")
+    //    @NotNull(message = "Список directorIds обязателен; можно передать пустой массив")
+//    @Size(max = 100, message = "Нельзя указать больше 100 режиссёров")
+    List<
+//            @Positive(message = "ID режиссёра должен быть положительным числом") 
+                    Long> directorIds;
+
+    //    @NotNull(message = "Список actors обязателен; можно передать пустой массив")
+//    @Size(max = 100, message = "Нельзя указать больше 100 актёров")
     List<@Valid MovieActorRequestDTO> actors;
 
     public MovieRequestDTO(String title,

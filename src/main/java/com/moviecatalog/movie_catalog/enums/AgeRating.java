@@ -1,6 +1,11 @@
 package com.moviecatalog.movie_catalog.enums;
 
+import lombok.Getter;
+
+import java.util.Arrays;
+
 /** Common age ratings from the US MPAA and UK BBFC systems. */
+@Getter
 public enum AgeRating {
     G("G"),
     PG("PG"),
@@ -18,7 +23,8 @@ public enum AgeRating {
         this.value = value;
     }
 
-    public String getValue() {
-        return value;
+    public static boolean contains(String value) {
+        return value != null && Arrays.stream(values())
+                .anyMatch(el -> el.getValue().equals(value));
     }
 }
