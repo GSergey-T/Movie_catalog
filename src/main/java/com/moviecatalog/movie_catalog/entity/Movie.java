@@ -33,8 +33,7 @@ public class Movie {
 
     String description;
     Integer releaseYear;
-
-    @Positive
+    
     Integer durationMinutes;
 
     String ageRating;

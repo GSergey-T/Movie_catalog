@@ -26,7 +26,14 @@ public class MovieDTO {
     MovieStatus status;
     LocalDateTime createdAt;
 
-    public MovieDTO(Long id, String title, String description, Integer releaseYear, Integer durationMinutes, String ageRating, MovieStatus status, LocalDateTime createdAt) {
+    public MovieDTO(Long id, 
+                    String title, 
+                    String description, 
+                    Integer releaseYear, 
+                    Integer durationMinutes, 
+                    String ageRating, 
+                    MovieStatus status, 
+                    LocalDateTime createdAt) {
         this.id = id;
         this.title = title;
         this.description = description;

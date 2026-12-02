@@ -2,11 +2,7 @@ package com.moviecatalog.movie_catalog.service;
 
 import com.moviecatalog.movie_catalog.dto.MovieDTO;
 import com.moviecatalog.movie_catalog.dto.MovieActorDTO;
-import com.moviecatalog.movie_catalog.dto.api.movie.MovieRequestDTO;
-import com.moviecatalog.movie_catalog.dto.api.movie.MovieResponseDTO;
-import com.moviecatalog.movie_catalog.dto.api.movie.MovieDirectorResponseDTO;
-import com.moviecatalog.movie_catalog.dto.api.movie.MovieActorRequestDTO;
-import com.moviecatalog.movie_catalog.dto.api.movie.MovieActorResponseDTO;
+import com.moviecatalog.movie_catalog.dto.api.movie.*;
 import com.moviecatalog.movie_catalog.dto.MovieDirectorDTO;
 import com.moviecatalog.movie_catalog.entity.Actor;
 import com.moviecatalog.movie_catalog.entity.Director;
@@ -17,9 +13,11 @@ import com.moviecatalog.movie_catalog.mapper.MovieMapper;
 import com.moviecatalog.movie_catalog.repository.ActorRepository;
 import com.moviecatalog.movie_catalog.repository.DirectorRepository;
 import com.moviecatalog.movie_catalog.repository.MovieRepository;
+import com.moviecatalog.movie_catalog.specification.MovieSpecifications;
 import jakarta.persistence.EntityNotFoundException;
 import lombok.AccessLevel;
 import lombok.experimental.FieldDefaults;
+import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -47,6 +45,41 @@ public class MovieService {
         this.movieRepository = movieRepository;
         this.directorRepository = directorRepository;
         this.actorRepository = actorRepository;
+    }
+    
+    @Transactional(readOnly = true)
+    public List<MovieResponseDTO> searchMovieByCriteria(MovieSearchCriteriaDTO criteria) {
+        Specification<Movie> specification = Specification.unrestricted();
+        
+        if (criteria.getReleaseYearFrom() != null)
+            specification = specification.and(MovieSpecifications.releaseYearGreaterThanOrEqual(criteria.getReleaseYearFrom()));
+
+        if (criteria.getReleaseYearTo() != null)
+            specification = specification.and(MovieSpecifications.releaseYearLessThanOrEqual(criteria.getReleaseYearTo()));
+
+        if (criteria.getDurationFrom() != null)
+            specification = specification.and(MovieSpecifications.durationGreaterThanOrEqual(criteria.getDurationFrom()));
+
+        if (criteria.getDurationTo() != null)
+            specification = specification.and(MovieSpecifications.durationLessThanOrEqual(criteria.getDurationTo()));
+        
+        List<MovieResponseDTO> result = movieRepository.search(specification)
+                .stream()
+                .map(movieMapper::toMovieResponseDTO)
+                .collect(Collectors.toCollection(ArrayList::new));
+
+        if (result.isEmpty())
+            return result;
+
+        List<Long> movieIds = result.stream()
+                .map(MovieResponseDTO::getId)
+                .distinct()
+                .toList();
+
+        addDirectorsToMovieResponseDTO(result, movieIds);
+        addActorsToMovieResponseDTO(result, movieIds);
+        
+        return result;
     }
 
     @Transactional(readOnly = true)
@@ -87,29 +120,8 @@ public class MovieService {
                 .distinct()
                 .toList();
 
-        Map<Long, List<MovieDirectorResponseDTO>> movieIdDirectorsMap = movieRepository.findDirectorsByMovieIds(movieIds)
-                .stream()
-                .collect(Collectors.groupingBy(
-                        MovieDirectorDTO::getMovieId,
-                        LinkedHashMap::new,
-                        Collectors.mapping(directorMapper::toMovieDirectorDTO, Collectors.toList())
-                ));
-
-        Map<Long, List<MovieActorResponseDTO>> movieIdActorsMap = movieRepository
-                .findActorsByMovieIds(movieIds)
-                .stream()
-                .collect(Collectors.groupingBy(
-                        MovieActorDTO::getMovieId,
-                        LinkedHashMap::new,
-                        Collectors.mapping(movieMapper::toMovieActorResponseDTO, Collectors.toList())
-                ));
-
-        responses.forEach(el -> el.setDirectors(
-                movieIdDirectorsMap.getOrDefault(el.getId(), List.of())
-        ));
-        responses.forEach(el -> el.setActors(
-                movieIdActorsMap.getOrDefault(el.getId(), List.of())
-        ));
+        addDirectorsToMovieResponseDTO(responses, movieIds);
+        addActorsToMovieResponseDTO(responses, movieIds);
 
         return responses;
     }
@@ -224,5 +236,35 @@ public class MovieService {
                     return movieActor;
                 })
                 .collect(Collectors.toCollection(ArrayList::new));
+    }
+    
+    private void addDirectorsToMovieResponseDTO(List<MovieResponseDTO> movieResponseDTOList, List<Long> movieIds) {
+        Map<Long, List<MovieDirectorResponseDTO>> movieIdDirectorsMap = movieRepository.findDirectorsByMovieIds(movieIds)
+                .stream()
+                .collect(Collectors.groupingBy(
+                        MovieDirectorDTO::getMovieId,
+                        LinkedHashMap::new,
+                        Collectors.mapping(directorMapper::toMovieDirectorDTO, Collectors.toList())
+                ));
+
+        movieResponseDTOList.forEach(el -> el.setDirectors(
+                movieIdDirectorsMap.getOrDefault(el.getId(), List.of())
+        ));
+    }
+    
+    private void addActorsToMovieResponseDTO(List<MovieResponseDTO> movieResponseDTOList, List<Long> movieIds) {
+        Map<Long, List<MovieActorResponseDTO>> movieIdActorsMap = movieRepository
+                .findActorsByMovieIds(movieIds)
+                .stream()
+                .collect(Collectors.groupingBy(
+                        MovieActorDTO::getMovieId,
+                        LinkedHashMap::new,
+                        Collectors.mapping(movieMapper::toMovieActorResponseDTO, Collectors.toList())
+                ));
+
+
+        movieResponseDTOList.forEach(el -> el.setActors(
+                movieIdActorsMap.getOrDefault(el.getId(), List.of())
+        ));
     }
 }

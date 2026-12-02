@@ -4,14 +4,16 @@ import com.moviecatalog.movie_catalog.dto.MovieDTO;
 import com.moviecatalog.movie_catalog.dto.MovieActorDTO;
 import com.moviecatalog.movie_catalog.dto.MovieDirectorDTO;
 import com.moviecatalog.movie_catalog.entity.Movie;
+import com.moviecatalog.movie_catalog.repository.custom.MovieRepositoryCustom;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
 import java.util.List;
 import java.util.Optional;
 
-public interface MovieRepository extends JpaRepository<Movie, Long> {
+public interface MovieRepository extends JpaRepository<Movie, Long>, JpaSpecificationExecutor<Movie>, MovieRepositoryCustom {
 
     @Query("""
             SELECT NEW com.moviecatalog.movie_catalog.dto.MovieDTO(m.id, m.title, m.description, m.releaseYear, m.durationMinutes, m.ageRating, m.status, m.createdAt)

@@ -27,7 +27,14 @@ public class MovieResponseDTO {
     List<MovieDirectorResponseDTO> directors;
     List<MovieActorResponseDTO> actors;
 
-    public MovieResponseDTO(Long id, String title, String description, Integer releaseYear, Integer durationMinutes, String ageRating, MovieStatus status, LocalDateTime createdAt) {
+    public MovieResponseDTO(Long id, 
+                            String title, 
+                            String description, 
+                            Integer releaseYear, 
+                            Integer durationMinutes, 
+                            String ageRating, 
+                            MovieStatus status, 
+                            LocalDateTime createdAt) {
         this.id = id;
         this.title = title;
         this.description = description;

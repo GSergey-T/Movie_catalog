@@ -2,6 +2,7 @@ package com.moviecatalog.movie_catalog.controller;
 
 import com.moviecatalog.movie_catalog.dto.api.movie.MovieRequestDTO;
 import com.moviecatalog.movie_catalog.dto.api.movie.MovieResponseDTO;
+import com.moviecatalog.movie_catalog.dto.api.movie.MovieSearchCriteriaDTO;
 import com.moviecatalog.movie_catalog.service.MovieService;
 import lombok.AccessLevel;
 import lombok.experimental.FieldDefaults;
@@ -38,6 +39,12 @@ public class MovieController {
     @GetMapping("/{id}")
     public ResponseEntity<MovieResponseDTO> getById(@PathVariable Long id) {
         MovieResponseDTO result = movieService.getMovieById(id);
+        return ResponseEntity.ok(result);
+    }
+
+    @GetMapping("/by_criteria")
+    public ResponseEntity<List<MovieResponseDTO>> getByCriteria(@ModelAttribute MovieSearchCriteriaDTO request) {
+        List<MovieResponseDTO> result = movieService.searchMovieByCriteria(request);
         return ResponseEntity.ok(result);
     }
 
